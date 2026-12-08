@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ملاحظات دراسية</title>
+    <style>
+        :root {
+            --burgundy: #800020;
+            --blue: #003366;
+            --light-bg: #f9f9f9;
+            --text-dark: #333;
+            --white: #ffffff;
+            --primary-bg: var(--burgundy);
+            --secondary-bg: var(--blue);
+        }
+
+        body.malak-theme {
+            --primary-bg: var(--burgundy);
+            --secondary-bg: var(--blue);
+        }
+
+        body.ezzedine-theme {
+            --primary-bg: var(--blue);
+            --secondary-bg: var(--burgundy);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-dark);
+            min-height: 100vh;
+        }
+
+        .hearts-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+            background: linear-gradient(135deg, var(--primary-bg), var(--secondary-bg));
+        }
+
+        .heart {
+            position: absolute;
+            bottom: -50px;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 24px;
+            animation: floatUp 6s infinite ease-in-out;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+        }
+
+        .screen {
+            display: none;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .active-screen {
+            display: block;
+        }
+
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 90vh;
+        }
+
+        h1 {
+            color: var(--white);
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+
+        .action-btn {
+            background-color: var(--white);
+            color: var(--burgundy);
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .passcode-container {
+            background: rgba(255, 255, 255, 0.92);
+            padding: 30px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 15vh;
+            width: 85%;
+            max-width: 400px;
+        }
+
+        .passcode-input {
+            width: 80%;
+            padding: 15px;
+            font-size: 1.5rem;
+            text-align: center;
+            border: 2px solid #ccc;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .dashboard {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .dashboard > h2 {
+            color: var(--white);
+        }
+
+        .user-card {
+            background: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            text-align: right;
+        }
+
+        .status-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .grid-select {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .item-card {
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .item-card.selected {
+            background-color: #d1e7dd;
+            border: 2px solid #0f5132;
+        }
+
+        .slider-container {
+            margin: 20px 0;
+        }
+
+        input[type=range] {
+            width: 100%;
+        }
+
+        .timeline {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            text-align: right;
+        }
+
+        .timeline-item {
+            border-right: 2px solid #ccc;
+            padding-right: 15px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            right: -6px;
+            top: 4px;
+            width: 10px;
+            height: 10px;
+            background-color: var(--burgundy);
+            border-radius: 50%;
+        }
+
+        .notes-container {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: right;
+            max-width: 600px;
+            margin: 20px auto;
+        }
+
+        .note-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hearts-container" id="heartsBg"></div>
+
+    <div id="mainScreen" class="screen active-screen">
+        <div class="main-container">
+            <h1>ملاحظات دراسية</h1>
+            <button class="action-btn" onclick="showScreen('passcodeScreen')">دوّن ملاحظاتك واستعد للدراسة</button>
+        </div>
+    </div>
+
+    <div id="passcodeScreen" class="screen">
+        <div class="passcode-container">
+            <h3>أدخل الرمز السري</h3>
+            <input type="password" id="passcodeInput" class="passcode-input" maxlength="8" placeholder="الرمز">
+            <br>
+            <button class="action-btn" onclick="checkPasscode()">دخول</button>
+        </div>
+    </div>
+
+    <div id="dashScreen" class="screen">
+        <div class="dashboard" id="mainDashboard">
+            <h2>لوحة التحكم</h2>
+            <div id="userSections"></div>
+            <div class="timeline">
+                <h3>سجل اليوم</h3>
+                <div id="timelineLog"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="notesScreen" class="screen">
+        <div class="notes-container">
+            <h2>الملاحظات والواجبات الدراسية</h2>
+            <input type="text" id="newNoteInput" placeholder="أضف مهمة جديدة...">
+            <button onclick="addNote()">إضافة</button>
+            <div id="notesList"></div>
+        </div>
+    </div>
+
+    <script>
+        const heartsBg = document.getElementById('heartsBg');
+        for (let i = 0; i < 20; i++) {
+            const heart = document.createElement('div');
+            heart.innerHTML = '❤️';
+            heart.className = 'heart';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = (Math.random() * 3 + 4) + 's';
+            heart.style.animationDelay = Math.random() * 5 + 's';
+            heartsBg.appendChild(heart);
+        }
+
+        let currentUser = '';
+        let isGhostMode = false;
+
+        const activities = [
+            'نايم', 'أدرس', 'رياضة', 'آكل', 'في نزهة', 'في السوق',
+            'أستحم', 'أزور الأصدقاء', 'أتصفح الهاتف', 'في الجامعة', 'في المدرسة'
+        ];
+
+        const emotions = [
+            { name: 'سعيد', emoji: '😊' },
+            { name: 'حزين', emoji: '😢' },
+            { name: 'خائف', emoji: '😨' },
+            { name: 'متوتر', emoji: '😰' },
+            { name: 'متحمس', emoji: '🤩' },
+            { name: 'مشتاق', emoji: '🥺' },
+            { name: 'مرهق', emoji: '😫' },
+            { name: 'وحيد', emoji: '😔' },
+            { name: 'مريض', emoji: '🤒' },
+            { name: 'غاضب', emoji: '😡' },
+            { name: 'ندمان', emoji: '😞' },
+            { name: 'أشعر بقوة', emoji: '💪' },
+            { name: 'أشعر بضعف', emoji: '🤢' },
+            { name: 'الفضول', emoji: '🤔' },
+            { name: 'أرق', emoji: '😵‍💫' },
+            { name: 'متعب', emoji: '🥱' }
+        ];
+
+        let db = {
+            malak: { status: 'متوفر', activity: '', emotion: '', happiness: 5, theme: 'malak-theme' },
+            ezzedine: { status: 'متوفر', activity: '', emotion: '', happiness: 5, theme: 'ezzedine-theme' },
+            notes: [{ text: 'تسليم واجب الرياضيات', completed: false }],
+            timeline: []
+        };
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active-screen'));
+            document.getElementById(screenId).classList.add('active-screen');
+            if (screenId === 'dashScreen') buildDashboard();
+            if (screenId === 'notesScreen') renderNotes();
+        }
+
+        function checkPasscode() {
+            const code = document.getElementById('passcodeInput').value;
+            const body = document.body;
+            isGhostMode = false;
+
+            if (code === '#') {
+                alert('تم مسح جميع الرموز.');
+                document.getElementById('passcodeInput').value = '';
+                return;
+            }
+
+            if (code.length === 6 && !code.startsWith('X')) {
+                currentUser = 'malak';
+                body.className = 'malak-theme';
+                showScreen('dashScreen');
+            } else if (code.startsWith('X') && code.length === 7) {
+                currentUser = 'ezzedine';
+                body.className = 'ezzedine-theme';
+                showScreen('dashScreen');
+            } else if (code.length === 4) {
+                currentUser = 'student';
+                body.className = '';
+                showScreen('notesScreen');
+            } else if (code.startsWith('XH') && code.length === 8) {
+                isGhostMode = true;
+                currentUser = 'malak';
+                body.className = 'malak-theme';
+                alert('تم الدخول بوضع الشبح (للقراءة فقط)');
+                showScreen('dashScreen');
+            } else {
+                alert('رمز غير صحيح');
+            }
+        }
+
+        function buildDashboard() {
+            const container = document.getElementById('userSections');
+            container.innerHTML = '';
+
+            ['malak', 'ezzedine'].forEach(user => {
+                const isUserActive = (currentUser === user && !isGhostMode);
+                const disabledAttr = isUserActive ? '' : 'disabled';
+
+                const userHtml = `
+                    <div class="user-card">
+                        <h3>${user === 'malak' ? 'ملاك' : 'عز الدين'}</h3>
+                        <div class="status-toggle">
+                            <span>الحالة:</span>
+                            <select onchange="updateStatus('${user}', this.value)" ${disabledAttr}>
+                                <option value="متوفر" ${db[user].status.includes('متوفر') ? 'selected' : ''}>🟢 متوفر</option>
+                                <option value="غير متوفر" ${db[user].status.includes('غير') ? 'selected' : ''}>🔴 غير متوفر</option>
+                            </select>
+                        </div>
+                        <h4>النشاط الحالي:</h4>
+                        <div class="grid-select">
+                            ${activities.map(act => `
+                                <div class="item-card ${db[user].activity === act ? 'selected' : ''}"
+                                     onclick="${isUserActive ? `selectActivity('${user}', '${act}')` : ''}">
+                                    ${act}
+                                </div>
+                            `).join('')}
+                        </div>
+                        <h4>الشعور الحالي:</h4>
+                        <div class="grid-select">
+                            ${emotions.map(emo => `
+                                <div class="item-card ${db[user].emotion === emo.name ? 'selected' : ''}"
+                                     onclick="${isUserActive ? `selectEmotion('${user}', '${emo.name}')` : ''}">
+                                    ${emo.emoji} ${emo.name}
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="slider-container">
+                            <label>مقياس السعادة (1-10): </label>
+                            <span id="${user}-happy-val">${db[user].happiness}</span>
+                            <input type="range" min="1" max="10" value="${db[user].happiness}"
+                                   oninput="updateHappiness('${user}', this.value)" ${disabledAttr}>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += userHtml;
+            });
+
+            updateTimelineDisplay();
+        }
+
+        function selectActivity(user, activity) {
+            db[user].activity = activity;
+            logEvent(`${user === 'malak' ? 'ملاك' : 'عز الدين'} يمارس: ${activity}`);
+            buildDashboard();
+        }
+
+        function selectEmotion(user, emotion) {
+            db[user].emotion = emotion;
+            logEvent(`${user === 'malak' ? 'ملاك' : 'عز الدين'} يشعر بـ: ${emotion}`);
+            buildDashboard();
+        }
+
+        function updateStatus(user, status) {
+            db[user].status = status;
+            logEvent(`تغيرت حالة ${user === 'malak' ? 'ملاك' : 'عز الدين'} إلى: ${status}`);
+            updateTimelineDisplay();
+        }
+
+        function updateHappiness(user, val) {
+            document.getElementById(`${user}-happy-val`).innerText = val;
+            db[user].happiness = val;
+        }
+
+        function logEvent(msg) {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('ar-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+            db.timeline.unshift({ msg, time: timeString });
+            if (db.timeline.length > 10) db.timeline.pop();
+        }
+
+        function updateTimelineDisplay() {
+            const logContainer = document.getElementById('timelineLog');
+            logContainer.innerHTML = db.timeline.map(item => `
+                <div class="timeline-item">
+                    <small>${item.time}</small>
+                    <p>${item.msg}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderNotes() {
+            const list = document.getElementById('notesList');
+            const isReadOnly = (currentUser !== 'student' || isGhostMode);
+            const disabledAttr = isReadOnly ? 'disabled' : '';
+
+            list.innerHTML = db.notes.map((note, index) => `
+                <div class="note-item">
+                    <input type="checkbox" ${note.completed ? 'checked' : ''}
+                           onchange="toggleNote(${index})" ${disabledAttr}>
+                    <span>${note.text}</span>
+                </div>
+            `).join('');
+        }
+
+        function addNote() {
+            const input = document.getElementById('newNoteInput');
+            if (input.value.trim()) {
+                db.notes.push({ text: input.value.trim(), completed: false });
+                input.value = '';
+                renderNotes();
+            }
+        }
+
+        function toggleNote(index) {
+            db.notes[index].completed = !db.notes[index].completed;
+        }
+    </script>
+</body>
+  </html>
+  
